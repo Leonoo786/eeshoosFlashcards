@@ -32,9 +32,12 @@ export default function RootLayout({
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="theme-color" content="#FFFFFF" />
       </head>
-      <body className={cn("min-h-screen bg-background font-sans")}>
+      <body
+        suppressHydrationWarning
+        className={cn("min-h-screen bg-background font-sans")}
+      >
         <FirebaseClientProvider>
-            <main className="flex-1">{children}</main>
+          <main className="flex-1">{children}</main>
         </FirebaseClientProvider>
         <Toaster />
       </body>
