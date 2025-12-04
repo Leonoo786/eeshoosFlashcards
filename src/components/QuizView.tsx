@@ -81,7 +81,7 @@ export function QuizView({ quiz, onFinish }: QuizViewProps) {
       <CardContent>
         <RadioGroup
           onValueChange={(value) => handleOptionSelect(parseInt(value, 10))}
-          value={selectedAnswer !== undefined ? String(selectedAnswer.selectedOptionIndex) : undefined}
+          value={selectedAnswer !== undefined ? String(selectedAnswer.selectedOptionIndex) : ""}
           className="space-y-4"
         >
           {currentQuestion.options.map((option, index) => (
