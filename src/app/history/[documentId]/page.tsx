@@ -18,11 +18,12 @@ import { doc } from 'firebase/firestore';
 export default function DocumentPage({ params }: { params: { documentId: string } }) {
   const { firestore, user } = useFirebase();
   const [userAnswers, setUserAnswers] = useState<UserAnswer[] | null>(null);
+  const { documentId } = params;
 
   const documentRef = useMemoFirebase(() => {
     if (!firestore || !user) return null;
-    return doc(firestore, `users/${user.uid}/documents`, params.documentId);
-  }, [firestore, user, params.documentId]);
+    return doc(firestore, `users/${user.uid}/documents`, documentId);
+  }, [firestore, user, documentId]);
 
   const { data: document, isLoading } = useDoc<Document>(documentRef);
 
