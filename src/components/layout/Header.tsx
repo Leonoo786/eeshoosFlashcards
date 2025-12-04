@@ -40,15 +40,6 @@ function NavLinks() {
       >
         AI Quiz Generator
       </a>
-      <DropdownMenu>
-        <DropdownMenuTrigger className="flex items-center gap-1 text-sm font-medium text-foreground hover:text-primary transition-colors outline-none">
-          More <ChevronDown className="h-4 w-4" />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent>
-          <DropdownMenuItem>About Us</DropdownMenuItem>
-          <DropdownMenuItem>Contact</DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
     </>
   );
 }
@@ -67,9 +58,6 @@ export function Header() {
           </nav>
         </div>
         <div className="flex items-center gap-2">
-          <div className="hidden md:flex items-center gap-2">
-            <Button>+ Create</Button>
-          </div>
           <ThemeToggle />
           <div className="md:hidden">
             <Sheet>
@@ -88,9 +76,6 @@ export function Header() {
                   <nav className="flex flex-col gap-4">
                     <NavLinks />
                   </nav>
-                  <div className="flex flex-col gap-2">
-                    <Button>+ Create</Button>
-                  </div>
                 </div>
               </SheetContent>
             </Sheet>
