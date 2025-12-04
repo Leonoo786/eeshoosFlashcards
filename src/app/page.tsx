@@ -6,18 +6,13 @@ import { generateFlashcards } from '@/ai/flows/generate-flashcards-from-document
 import { generateQuizFromDocument } from '@/ai/flows/generate-quiz-from-document';
 import { DocumentUpload } from '@/components/DocumentUpload';
 import { useToast } from '@/hooks/use-toast';
-import { useFirestore, useUser } from '@/firebase';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { Loader2 } from 'lucide-react';
-import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import type { Flashcard, Quiz } from '@/lib/types';
 
 export default function MainPage() {
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
   const router = useRouter();
-  const firestore = useFirestore();
-  const { user } = useUser();
 
   const handleDocumentLoad = async ({
     dataUri,
@@ -30,7 +25,8 @@ export default function MainPage() {
   }) => {
     setIsLoading(true);
     try {
-      // Generate flashcards and quiz in parallel
+      // This is a placeholder for where you might store or handle the generated data.
+      // For now, we'll just log it and show a success message.
       const [flashcards, quizResult] = await Promise.all([
         generateFlashcards({ documentDataUri: dataUri }),
         generateQuizFromDocument({ documentDataUri: dataUri, questionCount }),
@@ -38,30 +34,17 @@ export default function MainPage() {
       
       const quiz = quizResult.quiz;
 
-      if (!firestore || !user) {
-        throw new Error("Firestore or user not available.");
-      }
-
-      const docData = {
-        userId: user.uid,
-        filename: file.name,
-        fileType: file.type,
-        uploadDate: serverTimestamp(),
-        flashcards: flashcards as Flashcard[],
-        quiz: quiz as Quiz,
-      };
-
-      const collectionRef = collection(firestore, 'users', user.uid, 'documents');
-      const docRefPromise = addDocumentNonBlocking(collectionRef, docData);
+      console.log("Generated Flashcards:", flashcards);
+      console.log("Generated Quiz:", quiz);
 
       toast({
         title: 'Generation Complete!',
-        description: 'Your study materials have been created and saved.',
+        description: 'Your study materials have been created.',
       });
 
-      // Navigate immediately, don't wait for save to complete on server
-      const tempDocRef = await docRefPromise; // This resolves quickly from cache
-      router.push(`/history/${tempDocRef.id}`);
+      // In a real app, you'd likely redirect to a page showing the materials
+      // For now, we'll just stop the loading state.
+       setIsLoading(false);
 
     } catch (error) {
       console.error(error);

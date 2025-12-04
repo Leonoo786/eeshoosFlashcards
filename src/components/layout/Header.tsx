@@ -4,20 +4,15 @@ import {
   SheetContent,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { Menu, History } from "lucide-react";
+import { Menu } from "lucide-react";
 import Link from "next/link";
 import { Logo } from "../icons";
+import { ThemeToggle } from "./ThemeToggle";
 
 function NavLinks() {
   return (
     <>
-      <Link
-        href="/history"
-        className="text-sm font-medium text-foreground hover:text-primary transition-colors flex items-center gap-2"
-      >
-        <History className="h-4 w-4" />
-        History
-      </Link>
+      {/* Navigation links will go here */}
     </>
   );
 }
@@ -36,6 +31,7 @@ export function Header() {
           </nav>
         </div>
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           <div className="md:hidden">
             <Sheet>
               <SheetTrigger asChild>
