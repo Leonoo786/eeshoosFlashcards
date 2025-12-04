@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { cn } from "@/lib/utils";
+import { FirebaseClientProvider } from "@/firebase";
+import { AppLayout } from "@/components/layout/AppLayout";
 import { Header } from "@/components/layout/Header";
 
 export const metadata: Metadata = {
@@ -29,8 +31,11 @@ export default function RootLayout({
         />
       </head>
       <body className={cn("min-h-screen bg-background font-sans")} suppressHydrationWarning>
-          <Header />
-          <main className="flex-1 flex flex-col">{children}</main>
+        <FirebaseClientProvider>
+          <AppLayout>
+            <main className="flex-1 flex flex-col">{children}</main>
+          </AppLayout>
+        </FirebaseClientProvider>
         <Toaster />
       </body>
     </html>

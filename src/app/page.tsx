@@ -34,6 +34,7 @@ export default function MainPage() {
 
       const documentData: DocumentData = {
         filename: file.name,
+        fileType: file.type,
         uploadDate: new Date().toISOString(),
         flashcards,
         quiz,

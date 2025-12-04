@@ -8,16 +8,23 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { FlashcardCarousel } from '@/components/FlashcardCarousel';
 import { QuizView } from '@/components/QuizView';
 import { QuizResult } from '@/components/QuizResult';
-import { Loader2, AlertTriangle, ArrowLeft } from 'lucide-react';
+import { Loader2, AlertTriangle, ArrowLeft, Save } from 'lucide-react';
 import { DocumentData, UserAnswer } from '@/lib/types';
 import { format } from 'date-fns';
 import Link from 'next/link';
+import { useFirebase } from '@/firebase';
+import { addDocumentNonBlocking } from '@/firebase';
+import { collection } from 'firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
 
 export default function ResultsPage() {
   const [document, setDocument] = useState<DocumentData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
   const [userAnswers, setUserAnswers] = useState<UserAnswer[] | null>(null);
   const router = useRouter();
+  const { firestore, user } = useFirebase();
+  const { toast } = useToast();
 
   useEffect(() => {
     const storedData = sessionStorage.getItem('studyMaterials');
@@ -33,6 +40,41 @@ export default function ResultsPage() {
 
   const handleQuizRestart = () => {
     setUserAnswers(null);
+  };
+
+  const handleSave = async () => {
+    if (!firestore || !user || !document) return;
+    
+    setIsSaving(true);
+    try {
+      const docData = {
+        ...document,
+        userId: user.uid,
+        uploadDate: new Date(document.uploadDate),
+      };
+
+      const docRef = await addDocumentNonBlocking(
+        collection(firestore, 'users', user.uid, 'documents'),
+        docData
+      );
+
+      if (docRef) {
+        toast({
+          title: 'Study Set Saved!',
+          description: 'Your materials have been saved to your history.',
+        });
+        sessionStorage.removeItem('studyMaterials');
+        router.push(`/history/${docRef.id}`);
+      }
+    } catch (error) {
+      console.error('Error saving document: ', error);
+      toast({
+        variant: 'destructive',
+        title: 'Save Failed',
+        description: 'There was a problem saving your study set.',
+      });
+      setIsSaving(false);
+    }
   };
 
   if (loading) {
@@ -67,11 +109,21 @@ export default function ResultsPage() {
   return (
     <div className="container mx-auto max-w-4xl py-8 px-4 sm:px-6 lg:px-8">
       <Card className="mb-8">
-        <CardHeader>
-          <CardTitle className="text-3xl break-all">{document.filename}</CardTitle>
-          <CardDescription>
-            Generated on {formattedDate}
-          </CardDescription>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <div>
+            <CardTitle className="text-3xl break-all">{document.filename}</CardTitle>
+            <CardDescription>
+              Generated on {formattedDate}
+            </CardDescription>
+          </div>
+          <Button onClick={handleSave} disabled={isSaving}>
+            {isSaving ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <Save className="mr-2 h-4 w-4" />
+            )}
+            Save Study Set
+          </Button>
         </CardHeader>
       </Card>
 

@@ -8,6 +8,7 @@ import { Menu, History } from "lucide-react";
 import Link from "next/link";
 import { Logo } from "../icons";
 import { ThemeToggle } from "./ThemeToggle";
+import { UserNav } from "./UserNav";
 
 function NavLinks() {
   return (
@@ -38,6 +39,7 @@ export function Header() {
         </div>
         <div className="flex items-center gap-2">
           <ThemeToggle />
+          <UserNav />
           <div className="md:hidden">
             <Sheet>
               <SheetTrigger asChild>

@@ -30,6 +30,7 @@ export type Document = {
 
 export type DocumentData = {
   filename: string;
+  fileType: string;
   uploadDate: string;
   flashcards: Flashcard[];
   quiz: Quiz;
