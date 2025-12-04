@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = {
   title: "StudyAI",
   description: "Generate flashcards and quizzes from your documents.",
+  manifest: "/manifest.json",
 };
 
 export default function RootLayout({
@@ -23,6 +24,13 @@ export default function RootLayout({
           href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
           rel="stylesheet"
         />
+        <meta name="application-name" content="StudyAI" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+        <meta name="apple-mobile-web-app-title" content="StudyAI" />
+        <meta name="format-detection" content="telephone=no" />
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="theme-color" content="#FFFFFF" />
       </head>
       <body suppressHydrationWarning className={cn("font-body antialiased", "min-h-screen bg-background font-sans")}>
         <AppLayout>
