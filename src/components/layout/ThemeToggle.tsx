@@ -6,17 +6,19 @@ import { Moon, Sun } from "lucide-react";
 
 export function ThemeToggle() {
   const [theme, setTheme] = useState("light");
-  
-  // Effect to set the initial theme from localStorage on the client side
+  const [mounted, setMounted] = useState(false);
+
   useEffect(() => {
+    setMounted(true);
     const storedTheme = localStorage.getItem("theme");
-    if (storedTheme === "dark") {
-      setTheme("dark");
-      document.documentElement.classList.add("dark");
+    if (storedTheme) {
+      setTheme(storedTheme);
+      if (storedTheme === "dark") {
+        document.documentElement.classList.add("dark");
+      }
     } else {
-      // Default to light theme
-      setTheme("light");
-      document.documentElement.classList.remove("dark");
+        // Default to light theme if nothing is stored
+        document.documentElement.classList.remove("dark");
     }
   }, []);
 
@@ -30,6 +32,10 @@ export function ThemeToggle() {
       document.documentElement.classList.remove("dark");
     }
   };
+
+  if (!mounted) {
+    return null;
+  }
 
   return (
     <Button variant="ghost" size="icon" onClick={toggleTheme}>
