@@ -9,6 +9,7 @@ import Link from "next/link";
 import { Logo } from "../icons";
 import { ThemeToggle } from "./ThemeToggle";
 import { UserNav } from "./UserNav";
+import { BackgroundCustomizer } from "./BackgroundCustomizer";
 
 function NavLinks() {
   return (
@@ -38,6 +39,7 @@ export function Header() {
           </nav>
         </div>
         <div className="flex items-center gap-2">
+          <BackgroundCustomizer />
           <ThemeToggle />
           <UserNav />
           <div className="md:hidden">
