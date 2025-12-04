@@ -12,7 +12,11 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const GenerateQuizFromDocumentInputSchema = z.object({
-  documentText: z.string().describe('The text content of the document to generate a quiz from.'),
+  documentDataUri: z
+    .string()
+    .describe(
+      'The document to generate a quiz from, as a data URI that must include a MIME type and use Base64 encoding. Expected format: \'data:<mimetype>;base64,<encoded_data>\'.'
+    ),
 });
 export type GenerateQuizFromDocumentInput = z.infer<typeof GenerateQuizFromDocumentInputSchema>;
 
@@ -37,27 +41,13 @@ const prompt = ai.definePrompt({
   name: 'generateQuizFromDocumentPrompt',
   input: {schema: GenerateQuizFromDocumentInputSchema},
   output: {schema: GenerateQuizFromDocumentOutputSchema},
-  prompt: `You are an AI quiz generator. You will generate a quiz from the given document text.
+  prompt: `You are an AI quiz generator. Your task is to create a multiple-choice quiz from the provided document.
 
-Document Text: {{{documentText}}}
+Document: {{media url=documentDataUri}}
 
-Generate a quiz with multiple choice questions based on the content of the document. Each question should have 4 answer options, and only one correct answer. Return the questions as a JSON array.
+Generate a quiz with 5-10 multiple-choice questions based on the document's content. Each question must have exactly 4 answer options, with only one correct answer.
 
-Output the quiz in the following JSON format:
-{
-  "quiz": [
-    {
-      "question": "Question 1",
-      "options": ["Option 1", "Option 2", "Option 3", "Option 4"],
-      "correctAnswerIndex": 0
-    },
-    {
-      "question": "Question 2",
-      "options": ["Option 1", "Option 2", "Option 3", "Option 4"],
-      "correctAnswerIndex": 2
-    }
-  ]
-}
+Return the quiz in the specified JSON format.
 `,
 });
 

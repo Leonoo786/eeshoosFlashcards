@@ -23,26 +23,22 @@ export function DocumentUpload({ onDocumentLoad }: DocumentUploadProps) {
       setIsProcessing(true);
       const file = acceptedFiles[0];
 
-      if (!file.type.startsWith('text/')) {
-        toast({
-          variant: 'destructive',
-          title: 'Unsupported File Type',
-          description: 'Please upload a plain text file (.txt). PDF and other formats are not yet supported.',
-        });
-        setIsProcessing(false);
-        return;
-      }
-
       const readerDataUri = new FileReader();
       readerDataUri.onload = (e) => {
         const dataUri = e.target?.result as string;
 
-        const readerText = new FileReader();
-        readerText.onload = (e_text) => {
-          const text = e_text.target?.result as string;
-          onDocumentLoad({ dataUri, text });
-        };
-        readerText.readAsText(file);
+        if (file.type.startsWith('text/')) {
+          const readerText = new FileReader();
+          readerText.onload = (e_text) => {
+            const text = e_text.target?.result as string;
+            onDocumentLoad({ dataUri, text });
+          };
+          readerText.readAsText(file);
+        } else {
+          // For non-text files, we'll pass an empty string for now.
+          // Text extraction from PDF/images will be handled by the AI flow.
+          onDocumentLoad({ dataUri, text: '' });
+        }
       };
 
       readerDataUri.onabort = () => {
@@ -68,7 +64,11 @@ export function DocumentUpload({ onDocumentLoad }: DocumentUploadProps) {
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
     multiple: false,
-    accept: { 'text/plain': ['.txt'] },
+    accept: { 
+      'text/plain': ['.txt'],
+      'application/pdf': ['.pdf'],
+      'image/*': ['.jpeg', '.jpg', '.png', '.gif'],
+     },
   });
 
   return (
@@ -76,7 +76,7 @@ export function DocumentUpload({ onDocumentLoad }: DocumentUploadProps) {
       <CardHeader>
         <CardTitle className="text-2xl">Upload Your Document</CardTitle>
         <CardDescription>
-          Drop a text file below to generate flashcards and a quiz.
+          Drop a file below to generate flashcards and a quiz.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -94,10 +94,17 @@ export function DocumentUpload({ onDocumentLoad }: DocumentUploadProps) {
             ) : (
               <p>Drag & drop a file here, or click to select</p>
             )}
-            <p className="text-xs">Plain text files (.txt) only</p>
+            <p className="text-xs">PDF, text, and image files are supported.</p>
           </div>
         </div>
-        <Button onClick={() => {}} className="mt-6" disabled={isProcessing}>
+        <Button 
+          onClick={() => {
+            const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+            input?.click();
+          }} 
+          className="mt-6" 
+          disabled={isProcessing}
+        >
           {isProcessing ? "Processing..." : "Generate Study Materials"}
         </Button>
       </CardContent>
