@@ -8,7 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { FlashcardCarousel } from '@/components/FlashcardCarousel';
 import { QuizView } from '@/components/QuizView';
 import { QuizResult } from '@/components/QuizResult';
-import { Loader2, AlertTriangle, ArrowLeft, Save } from 'lucide-react';
+import { Loader2, AlertTriangle, ArrowLeft, Save, PlusCircle } from 'lucide-react';
 import { DocumentData, UserAnswer } from '@/lib/types';
 import { format } from 'date-fns';
 import Link from 'next/link';
@@ -112,18 +112,27 @@ export default function ResultsPage() {
         <CardHeader className="flex flex-row items-center justify-between">
           <div>
             <CardTitle className="text-3xl break-all">{document.filename}</CardTitle>
+
             <CardDescription>
               Generated on {formattedDate}
             </CardDescription>
           </div>
-          <Button onClick={handleSave} disabled={isSaving}>
-            {isSaving ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            ) : (
-              <Save className="mr-2 h-4 w-4" />
-            )}
-            Save Study Set
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button onClick={handleSave} disabled={isSaving}>
+              {isSaving ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <Save className="mr-2 h-4 w-4" />
+              )}
+              Save Study Set
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/">
+                <PlusCircle className="mr-2 h-4 w-4" />
+                + New Study
+              </Link>
+            </Button>
+          </div>
         </CardHeader>
       </Card>
 
