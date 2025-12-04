@@ -17,12 +17,6 @@ function NavLinks() {
         href="#"
         className="text-sm font-medium text-foreground hover:text-primary transition-colors"
       >
-        Home
-      </a>
-      <a
-        href="#"
-        className="text-sm font-medium text-foreground hover:text-primary transition-colors"
-      >
         AI Flashcard Generator
       </a>
       <a
