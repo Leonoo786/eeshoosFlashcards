@@ -8,14 +8,22 @@ import { DocumentUpload } from '@/components/DocumentUpload';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
-import { useAuth, useFirestore, useUser } from '@/firebase';
+import { useFirestore } from '@/firebase';
+
+// A mock firestore for now since we removed user auth
+const mockFirestore = {
+  collection: () => ({
+    add: () => Promise.resolve({ id: 'mock-id' })
+  })
+}
 
 export default function MainPage() {
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
   const router = useRouter();
-  const firestore = useFirestore();
-  const { user } = useUser();
+  
+  // We can't use the real firestore without a user, so we'll use a mock for now
+  // const firestore = useFirestore();
 
   const handleDocumentLoad = async ({
     dataUri,
@@ -26,14 +34,6 @@ export default function MainPage() {
     questionCount: number;
     file: File;
   }) => {
-    if (!user || !firestore) {
-      toast({
-        variant: 'destructive',
-        title: 'You must be logged in to create study materials.',
-      });
-      return;
-    }
-
     setIsLoading(true);
     try {
       const [flashcards, quizResult] = await Promise.all([
@@ -43,21 +43,29 @@ export default function MainPage() {
       
       const quiz = quizResult.quiz;
 
-      const docRef = await addDoc(collection(firestore, 'users', user.uid, 'documents'), {
-        userId: user.uid,
-        filename: file.name,
-        fileType: file.type,
-        uploadDate: serverTimestamp(),
-        flashcards,
-        quiz,
-      });
+      // Since we don't have a user, we can't save to firestore right now.
+      // This is a placeholder for where that logic would go.
+      // For now, we'll just navigate to a mock results page.
+      
+      // const docRef = await addDoc(collection(firestore, 'users', user.uid, 'documents'), {
+      //   userId: user.uid,
+      //   filename: file.name,
+      //   fileType: file.type,
+      //   uploadDate: serverTimestamp(),
+      //   flashcards,
+      //   quiz,
+      // });
 
       toast({
         title: 'Generation Complete!',
-        description: 'Your study materials have been created and saved.',
+        description: 'Your study materials have been created.',
       });
 
-      router.push(`/history/${docRef.id}`);
+      // We can't navigate to a real document, so for now we'll just stop loading.
+      // In a real scenario, we might store this in local storage or ask the user to sign in.
+      // router.push(`/history/mock-id`);
+       setIsLoading(false);
+
 
     } catch (error) {
       console.error(error);

@@ -2,17 +2,6 @@ import { initializeApp, getApp, getApps, FirebaseApp } from 'firebase/app';
 import { getAuth, Auth } from 'firebase/auth';
 import { getFirestore, Firestore } from 'firebase/firestore';
 import { firebaseConfig } from './config';
-import { useCollection } from 'react-firebase-hooks/firestore';
-import { useDocument } from 'react-firebase-hooks/firestore';
-import {
-  FirebaseProvider,
-  useFirebase,
-  useFirebaseApp,
-  useFirestore,
-  useAuth,
-  useUser,
-} from './provider';
-import { FirebaseClientProvider } from './client-provider';
 
 let firebaseApp: FirebaseApp;
 let auth: Auth;
@@ -33,15 +22,21 @@ function initializeFirebase() {
   return { firebaseApp, auth, firestore, areServicesAvailable: true };
 }
 
+// These are now placeholders and will not provide a real user.
+const useUser = () => ({ user: null, loading: false, error: undefined });
+const useFirestore = (): Firestore | null => {
+    // initializeFirebase();
+    return null;
+};
+const useAuth = (): Auth | null => {
+    // initializeFirebase();
+    return null;
+}
+
+
 export {
   initializeFirebase,
-  FirebaseProvider,
-  FirebaseClientProvider,
-  useCollection,
-  useDocument,
   useUser,
-  useFirebase,
-  useFirebaseApp,
   useFirestore,
   useAuth,
 };
