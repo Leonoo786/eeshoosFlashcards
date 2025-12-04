@@ -1,10 +1,8 @@
-// This file is replaced by the content of your Firebase project's config object.
-// You can get this from the Firebase console.
 export const firebaseConfig = {
-  apiKey: "REPLACE_WITH_YOUR_API_KEY",
-  authDomain: "REPLACE_WITH_YOUR_AUTH_DOMAIN",
-  projectId: "REPLACE_WITH_YOUR_PROJECT_ID",
-  storageBucket: "REPLACE_WITH_YOUR_STORAGE_BUCKET",
-  messagingSenderId: "REPLACE_WITH_YOUR_MESSAGING_SENDER_ID",
-  appId: "REPLACE_WITH_YOUR_APP_ID",
+  "projectId": "studio-8136824553-1caa4",
+  "appId": "1:804208455072:web:7c9fdda1df48e32c8088c5",
+  "apiKey": "AIzaSyB3n73pI-oKqyg1vG5fc2E_ryG3JCgqYj0",
+  "authDomain": "studio-8136824553-1caa4.firebaseapp.com",
+  "measurementId": "",
+  "messagingSenderId": "804208455072"
 };
