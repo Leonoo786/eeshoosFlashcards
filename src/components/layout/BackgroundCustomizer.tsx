@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, ChangeEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Popover,
@@ -10,8 +10,10 @@ import {
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Palette, Image as ImageIcon, Trash2 } from 'lucide-react';
+import { Palette, Image as ImageIcon, Trash2, Upload } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useToast } from '@/hooks/use-toast';
+
 
 const colorSwatches = [
   '#F0F2F5', // Default light gray
@@ -26,6 +28,7 @@ export function BackgroundCustomizer() {
   const [background, setBackground] = useState({ type: 'none', value: '' });
   const [imageUrl, setImageUrl] = useState('');
   const [isMounted, setIsMounted] = useState(false);
+  const { toast } = useToast();
 
   useEffect(() => {
     setIsMounted(true);
@@ -34,7 +37,7 @@ export function BackgroundCustomizer() {
       try {
         const parsedBg = JSON.parse(storedBg);
         setBackground(parsedBg);
-        if (parsedBg.type === 'image') {
+        if (parsedBg.type === 'image' && !parsedBg.value.startsWith('data:')) {
           setImageUrl(parsedBg.value);
         }
       } catch (e) {
@@ -54,6 +57,34 @@ export function BackgroundCustomizer() {
   const handleClearBackground = () => {
     updateBackground('none', '');
     setImageUrl('');
+  };
+
+  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 2 * 1024 * 1024) { // 2MB limit
+      toast({
+        variant: 'destructive',
+        title: 'File Too Large',
+        description: 'Please select an image file smaller than 2MB.',
+      });
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const result = e.target?.result as string;
+      updateBackground('image', result);
+    };
+    reader.onerror = () => {
+      toast({
+        variant: 'destructive',
+        title: 'Error Reading File',
+        description: 'There was a problem uploading your image. Please try again.',
+      });
+    };
+    reader.readAsDataURL(file);
   };
   
   if (!isMounted) {
@@ -77,9 +108,10 @@ export function BackgroundCustomizer() {
             </p>
           </div>
           <Tabs defaultValue="color" className="w-full">
-            <TabsList className="grid w-full grid-cols-2">
+            <TabsList className="grid w-full grid-cols-3">
               <TabsTrigger value="color">Color</TabsTrigger>
-              <TabsTrigger value="image">Image</TabsTrigger>
+              <TabsTrigger value="image">URL</TabsTrigger>
+              <TabsTrigger value="upload">Upload</TabsTrigger>
             </TabsList>
             <TabsContent value="color" className="pt-4">
               <div className="grid grid-cols-6 gap-2">
@@ -116,6 +148,17 @@ export function BackgroundCustomizer() {
                 <ImageIcon className="mr-2 h-4 w-4" />
                 Set Image
               </Button>
+            </TabsContent>
+             <TabsContent value="upload" className="pt-4 space-y-2">
+              <Label htmlFor="image-upload">Upload an Image</Label>
+               <Input 
+                id="image-upload" 
+                type="file" 
+                accept="image/png, image/jpeg, image/gif, image/webp"
+                onChange={handleFileChange}
+                className="text-xs file:mr-2 file:rounded-md file:border-0 file:bg-primary/10 file:px-2 file:py-1 file:text-primary file:text-xs"
+              />
+              <p className="text-xs text-muted-foreground">Max file size: 2MB.</p>
             </TabsContent>
           </Tabs>
           <Button
