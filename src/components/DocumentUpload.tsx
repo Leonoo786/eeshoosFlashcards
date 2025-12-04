@@ -7,7 +7,7 @@ import { UploadCloud } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "./ui/button";
 import { Label } from "./ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
+import { Input } from "./ui/input";
 
 type DocumentUploadProps = {
   onDocumentLoad: (data: { dataUri: string; questionCount: number }) => void;
@@ -29,12 +29,22 @@ export function DocumentUpload({ onDocumentLoad }: DocumentUploadProps) {
       });
       return;
     }
+    const count = parseInt(questionCount, 10);
+    if (isNaN(count) || count <= 0) {
+      toast({
+        variant: "destructive",
+        title: "Invalid question count.",
+        description: "Please enter a valid number of questions.",
+      });
+      return;
+    }
+
     setIsProcessing(true);
 
     const readerDataUri = new FileReader();
     readerDataUri.onload = (e) => {
       const dataUri = e.target?.result as string;
-      onDocumentLoad({ dataUri, questionCount: parseInt(questionCount, 10) });
+      onDocumentLoad({ dataUri, questionCount: count });
     };
 
     readerDataUri.onabort = () => {
@@ -106,16 +116,14 @@ export function DocumentUpload({ onDocumentLoad }: DocumentUploadProps) {
         <div className="mt-6 flex flex-col items-center gap-4">
           <div className="flex items-center gap-3">
             <Label htmlFor="question-count">Number of quiz questions:</Label>
-            <Select value={questionCount} onValueChange={setQuestionCount}>
-              <SelectTrigger id="question-count" className="w-[80px]">
-                <SelectValue placeholder="Number of questions" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="5">5</SelectItem>
-                <SelectItem value="10">10</SelectItem>
-                <SelectItem value="15">15</SelectItem>
-              </SelectContent>
-            </Select>
+            <Input
+              id="question-count"
+              type="number"
+              value={questionCount}
+              onChange={(e) => setQuestionCount(e.target.value)}
+              className="w-[80px]"
+              min="1"
+            />
           </div>
 
           <Button 
