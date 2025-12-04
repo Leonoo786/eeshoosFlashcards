@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { AppLayout } from "@/components/layout/AppLayout";
 import { Toaster } from "@/components/ui/toaster";
 import { cn } from "@/lib/utils";
 import { FirebaseClientProvider } from "@/firebase/client-provider";
@@ -17,7 +16,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className="light">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -35,9 +34,7 @@ export default function RootLayout({
       </head>
       <body className={cn("min-h-screen bg-background font-sans")}>
         <FirebaseClientProvider>
-          <AppLayout>
-            {children}
-          </AppLayout>
+            <main className="flex-1">{children}</main>
         </FirebaseClientProvider>
         <Toaster />
       </body>

@@ -3,6 +3,9 @@
 import React, { useMemo, type ReactNode } from 'react';
 import { FirebaseProvider } from '@/firebase/provider';
 import { initializeFirebase } from '@/firebase';
+import dynamic from 'next/dynamic';
+
+const AppLayout = dynamic(() => import('@/components/layout/AppLayout').then(mod => mod.AppLayout), { ssr: false });
 
 interface FirebaseClientProviderProps {
   children: ReactNode;
@@ -20,7 +23,9 @@ export function FirebaseClientProvider({ children }: FirebaseClientProviderProps
       auth={firebaseServices.auth}
       firestore={firebaseServices.firestore}
     >
-      {children}
+      <AppLayout>
+        {children}
+      </AppLayout>
     </FirebaseProvider>
   );
 }
