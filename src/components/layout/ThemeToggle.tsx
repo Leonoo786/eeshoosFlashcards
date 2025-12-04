@@ -6,9 +6,11 @@ import { Moon, Sun } from "lucide-react";
 
 export function ThemeToggle() {
   const [theme, setTheme] = useState("light");
+  const [isMounted, setIsMounted] = useState(false);
 
-  // On mount, read the theme from localStorage
+  // When the component mounts on the client, read the theme from localStorage
   useEffect(() => {
+    setIsMounted(true);
     const storedTheme = localStorage.getItem("theme");
     if (storedTheme) {
       setTheme(storedTheme);
@@ -28,6 +30,12 @@ export function ThemeToggle() {
   const toggleTheme = () => {
     setTheme((prevTheme) => (prevTheme === "light" ? "dark" : "light"));
   };
+
+  // Don't render anything on the server or during the initial client render
+  if (!isMounted) {
+    // Render a placeholder or null to avoid mismatch
+    return <div className="h-10 w-10" />;
+  }
 
   return (
     <Button variant="ghost" size="icon" onClick={toggleTheme}>
