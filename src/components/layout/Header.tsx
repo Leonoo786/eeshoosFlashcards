@@ -69,8 +69,6 @@ export function Header() {
         <div className="flex items-center gap-2">
           <div className="hidden md:flex items-center gap-2">
             <Button>+ Create</Button>
-            <Button variant="ghost">Login</Button>
-            <Button variant="outline">Sign Up</Button>
           </div>
           <ThemeToggle />
           <div className="md:hidden">
@@ -92,8 +90,6 @@ export function Header() {
                   </nav>
                   <div className="flex flex-col gap-2">
                     <Button>+ Create</Button>
-                    <Button variant="ghost">Login</Button>
-                    <Button variant="outline">Sign Up</Button>
                   </div>
                 </div>
               </SheetContent>
