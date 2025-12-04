@@ -9,19 +9,16 @@ export function ThemeToggle() {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
-    const storedTheme = localStorage.getItem("theme");
-    if (storedTheme) {
-      setTheme(storedTheme);
-      if (storedTheme === "dark") {
-        document.documentElement.classList.add("dark");
-      }
+    const storedTheme = localStorage.getItem("theme") || "light";
+    setTheme(storedTheme);
+    if (storedTheme === "dark") {
+      document.documentElement.classList.add("dark");
     } else {
-        // Default to light theme if nothing is stored
-        document.documentElement.classList.remove("dark");
+      document.documentElement.classList.remove("dark");
     }
+    setMounted(true);
   }, []);
-
+  
   const toggleTheme = () => {
     const newTheme = theme === "light" ? "dark" : "light";
     setTheme(newTheme);
@@ -34,7 +31,8 @@ export function ThemeToggle() {
   };
 
   if (!mounted) {
-    return null;
+    // Render a placeholder or nothing on the server and initial client render
+    return <Button variant="ghost" size="icon" disabled={true}><Sun className="h-[1.2rem] w-[1.2rem]"/></Button>;
   }
 
   return (
