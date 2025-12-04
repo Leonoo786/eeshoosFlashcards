@@ -11,6 +11,7 @@ import Link from 'next/link';
 import { WithId } from '@/firebase/firestore/use-collection';
 import { Document } from '@/lib/types';
 import { formatDistanceToNow } from 'date-fns';
+import { Button } from '@/components/ui/button';
 
 function HistoryItem({ item }: { item: WithId<Document> }) {
   return (
