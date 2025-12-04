@@ -4,9 +4,17 @@ import { useFirebase } from '@/firebase';
 import { Loader2 } from 'lucide-react';
 import { Header } from './Header';
 import { useEffect, useState } from 'react';
+import { SignIn } from '../SignIn';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '../ui/card';
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
-  const { isUserLoading } = useFirebase();
+  const { user, isUserLoading } = useFirebase();
   const [background, setBackground] = useState({ type: 'none', value: '' });
 
   useEffect(() => {
