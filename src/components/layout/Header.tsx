@@ -6,7 +6,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { ChevronDown, Menu } from "lucide-react";
+import { Menu } from "lucide-react";
 import { Logo } from "../icons";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -19,15 +19,6 @@ function NavLinks() {
       >
         Home
       </a>
-      <DropdownMenu>
-        <DropdownMenuTrigger className="flex items-center gap-1 text-sm font-medium text-foreground hover:text-primary transition-colors outline-none">
-          Revision <ChevronDown className="h-4 w-4" />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent>
-          <DropdownMenuItem>Revision Topic 1</DropdownMenuItem>
-          <DropdownMenuItem>Revision Topic 2</DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
       <a
         href="#"
         className="text-sm font-medium text-foreground hover:text-primary transition-colors"
