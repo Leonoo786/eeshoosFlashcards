@@ -1,248 +1,26 @@
-/**
- * Core Philosophy: This ruleset enforces a strict user-ownership model. All user-generated
- * content, including documents, flashcards, quizzes, and history, is isolated within a
- * user-specific data tree. A user can only access data located under their own
- * unique user ID path (/users/{userId}).
- *
- * Data Structure: The entire data model is hierarchical, with all collections nested
- * under the top-level `/users/{userId}` path. This path-based ownership is the cornerstone
- * of the security model, ensuring that authorization can be determined from the document
- * path alone without needing extra database reads.
- *
- * Key Security Decisions:
- * - Strict Data Isolation: Users are strictly prohibited from accessing, viewing, or even
- *   knowing about the existence of data belonging to other users.
- * - No Public Data: There are no public or shared collections in this model. All data is
- *   considered private to its owner.
- * - User Listing Disabled: The rules do not allow querying the top-level `/users`
- *   collection, preventing any possibility of listing all application users.
- * - Default Deny: The default security posture is to deny all access. Permissions are
- *   explicitly granted only to the owner of the data.
- *
- * Denormalization for Authorization: This ruleset is designed around the principle of
- * denormalization for security. By nesting all content under `/users/{userId}`, we avoid
-
- * complex and slow `get()` calls in our rules. The ownership of any document can be
- * verified simply by checking `request.auth.uid == userId`, which is highly performant
- * and secure.
- *
- * Structural Segregation: User data is naturally segregated by the hierarchical structure.
- * There is no mixing of private and public data within the same collection, which
- * simplifies list queries and strengthens security.
- */
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    // ------------------------------------------------------------------------
+    
     // Helper Functions
-    // ------------------------------------------------------------------------
-
-    /**
-     * Checks if the user is authenticated.
-     */
     function isSignedIn() {
       return request.auth != null;
     }
 
-    /**
-     * Checks if the authenticated user's ID matches the provided userId.
-     * This is the core of the ownership model.
-     */
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    /**
-     * Checks for ownership on an existing document. Used for update/delete.
-     * Prevents modifying or deleting documents that do not exist.
-     */
-    function isExistingOwner(userId) {
-      return isOwner(userId) && resource != null;
-    }
-
-    /**
-     * Validates required relational fields for a new User document.
-     * Ensures the document's internal ID matches its path ID.
-     */
-    function hasValidUserData(userId) {
-      return request.resource.data.id == userId;
-    }
-
-    /**
-     * Ensures critical relational fields of a User document are not changed.
-     */
-    function isUserDataImmutable() {
-      return request.resource.data.id == resource.data.id;
-    }
-
-    /**
-     * Validates required relational fields for a new Document.
-     * Ensures the document's internal userId matches its path userId.
-     */
-    function hasValidDocumentData(userId) {
-      return request.resource.data.userId == userId;
-    }
-
-    /**
-     * Ensures critical relational fields of a Document are not changed.
-     */
-    function isDocumentDataImmutable() {
-      return request.resource.data.userId == resource.data.userId;
-    }
-    
-    /**
-     * Validates required relational fields for a new Flashcard.
-     * Ensures the flashcard's documentId matches its path.
-     */
-    function hasValidFlashcardData(documentId) {
-      return request.resource.data.documentId == documentId;
-    }
-
-    /**
-     * Ensures critical relational fields of a Flashcard are not changed.
-     */
-    function isFlashcardDataImmutable() {
-      return request.resource.data.documentId == resource.data.documentId;
-    }
-    
-    /**
-     * Validates required relational fields for a new Quiz.
-     * Ensures the quiz's documentId matches its path.
-     */
-    function hasValidQuizData(documentId) {
-      return request.resource.data.documentId == documentId;
-    }
-    
-    /**
-     * Ensures critical relational fields of a Quiz are not changed.
-     */
-    function isQuizDataImmutable() {
-      return request.resource.data.documentId == resource.data.documentId;
-    }
-
-    /**
-     * Validates required relational fields for a new Question.
-     * Ensures the question's quizId matches its path.
-     */
-    function hasValidQuestionData(quizId) {
-      return request.resource.data.quizId == quizId;
-    }
-
-    /**
-     * Ensures critical relational fields of a Question are not changed.
-     */
-    function isQuestionDataImmutable() {
-      return request.resource.data.quizId == resource.data.quizId;
-    }
-    
-    /**
-     * Validates required relational fields for new UserFlashcardHistory.
-     * Ensures the history's userId matches its path.
-     */
-    function hasValidHistoryData(userId) {
-      return request.resource.data.userId == userId;
-    }
-
-    /**
-     * Ensures critical relational fields of UserFlashcardHistory are not changed.
-     */
-    function isHistoryDataImmutable() {
-      return request.resource.data.userId == resource.data.userId;
-    }
-
-    // ------------------------------------------------------------------------
-    // Collection Rules
-    // ------------------------------------------------------------------------
-
-    /**
-     * @description Users can create their own profile, and read, update, or delete it.
-     * @path /users/{userId}
-     * @allow (create) An authenticated user with UID 'user123' creating their own profile at `/users/user123`.
-     * @deny (get) User 'user456' trying to read the profile of 'user123'.
-     * @principle Restricts access to a user's own profile document and ensures path-data consistency.
-     */
+    // Rules for user profiles
     match /users/{userId} {
-      allow get: if isOwner(userId);
-      allow list: if false;
-      allow create: if isOwner(userId) && hasValidUserData(userId);
-      allow update: if isExistingOwner(userId) && isUserDataImmutable();
-      allow delete: if isExistingOwner(userId);
-    }
-
-    /**
-     * @description A user can manage the documents within their own profile.
-     * @path /users/{userId}/documents/{documentId}
-     * @allow (create) User 'user123' creating a new document in their own subcollection.
-     * @deny (list) User 'user456' trying to list documents belonging to 'user123'.
-     * @principle Enforces strict ownership for all document operations within a user's data tree.
-     */
-    match /users/{userId}/documents/{documentId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId) && hasValidDocumentData(userId);
-      allow update: if isExistingOwner(userId) && isDocumentDataImmutable();
-      allow delete: if isExistingOwner(userId);
-    }
-
-    /**
-     * @description A user can manage the flashcards associated with their own documents.
-     * @path /users/{userId}/documents/{documentId}/flashcards/{flashcardId}
-     * @allow (get) User 'user123' reading a flashcard from one of their own documents.
-     * @deny (delete) User 'user456' trying to delete a flashcard from a document owned by 'user123'.
-     * @principle Extends the user-ownership model to nested subcollections, ensuring data privacy.
-     */
-    match /users/{userId}/documents/{documentId}/flashcards/{flashcardId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId) && hasValidFlashcardData(documentId);
-      allow update: if isExistingOwner(userId) && isFlashcardDataImmutable();
-      allow delete: if isExistingOwner(userId);
-    }
-    
-    /**
-     * @description A user can manage the quizzes associated with their own documents.
-     * @path /users/{userId}/documents/{documentId}/quizzes/{quizId}
-     * @allow (list) User 'user123' listing all quizzes for one of their own documents.
-     * @deny (create) User 'user456' trying to create a quiz under a document owned by 'user123'.
-     * @principle Maintains consistent ownership rules for all content generated from a user's document.
-     */
-    match /users/{userId}/documents/{documentId}/quizzes/{quizId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId) && hasValidQuizData(documentId);
-      allow update: if isExistingOwner(userId) && isQuizDataImmutable();
-      allow delete: if isExistingOwner(userId);
-    }
-
-    /**
-     * @description A user can manage questions within quizzes they own.
-     * @path /users/{userId}/documents/{documentId}/quizzes/{quizId}/questions/{questionId}
-     * @allow (update) User 'user123' updating a question in one of their own quizzes.
-     * @deny (get) User 'user456' trying to read a question from a quiz owned by 'user123'.
-     * @principle Ensures that even deeply nested data remains protected by the top-level ownership rule.
-     */
-    match /users/{userId}/documents/{documentId}/quizzes/{quizId}/questions/{questionId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId) && hasValidQuestionData(quizId);
-      allow update: if isExistingOwner(userId) && isQuestionDataImmutable();
-      allow delete: if isExistingOwner(userId);
-    }
-    
-    /**
-     * @description A user can manage their own flashcard interaction history.
-     * @path /users/{userId}/flashcardHistory/{flashcardHistoryId}
-     * @allow (create) User 'user123' creating a new history entry for a flashcard they viewed.
-     * @deny (list) User 'user456' trying to list the flashcard history of 'user123'.
-     * @principle Secures user-specific metadata and activity logs under the standard ownership model.
-     */
-    match /users/{userId}/flashcardHistory/{flashcardHistoryId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId) && hasValidHistoryData(userId);
-      allow update: if isExistingOwner(userId) && isHistoryDataImmutable();
-      allow delete: if isExistingOwner(userId);
+      allow read, update, delete: if isOwner(userId);
+      allow create: if isSignedIn();
+      
+      // Rules for documents subcollection
+      match /documents/{documentId} {
+        allow read, write, delete: if isOwner(userId);
+      }
     }
   }
 }

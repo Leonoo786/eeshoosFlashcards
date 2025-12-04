@@ -10,7 +10,7 @@ import { Label } from "./ui/label";
 import { Input } from "./ui/input";
 
 type DocumentUploadProps = {
-  onDocumentLoad: (data: { dataUri: string; questionCount: number }) => void;
+  onDocumentLoad: (data: { dataUri: string; questionCount: number, file: File }) => void;
 };
 
 export function DocumentUpload({ onDocumentLoad }: DocumentUploadProps) {
@@ -44,7 +44,7 @@ export function DocumentUpload({ onDocumentLoad }: DocumentUploadProps) {
     const readerDataUri = new FileReader();
     readerDataUri.onload = (e) => {
       const dataUri = e.target?.result as string;
-      onDocumentLoad({ dataUri, questionCount: count });
+      onDocumentLoad({ dataUri, questionCount: count, file });
     };
 
     readerDataUri.onabort = () => {

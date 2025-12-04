@@ -1,3 +1,5 @@
+import { Timestamp } from "firebase/firestore";
+
 export type Flashcard = {
   front: string;
   back: string;
@@ -14,4 +16,14 @@ export type Quiz = QuizQuestion[];
 export type UserAnswer = {
   questionIndex: number;
   selectedOptionIndex: number;
+};
+
+export type Document = {
+  id: string;
+  userId: string;
+  filename: string;
+  fileType: string;
+  uploadDate: Timestamp;
+  flashcards: Flashcard[];
+  quiz: Quiz;
 };

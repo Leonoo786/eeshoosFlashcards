@@ -4,24 +4,20 @@ import {
   SheetContent,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { Menu } from "lucide-react";
+import { Menu, History } from "lucide-react";
+import Link from "next/link";
 import { Logo } from "../icons";
 
 function NavLinks() {
   return (
     <>
-      <a
-        href="#"
-        className="text-sm font-medium text-foreground hover:text-primary transition-colors"
+      <Link
+        href="/history"
+        className="text-sm font-medium text-foreground hover:text-primary transition-colors flex items-center gap-2"
       >
-        AI Flashcard Generator
-      </a>
-      <a
-        href="#"
-        className="text-sm font-medium text-foreground hover:text-primary transition-colors"
-      >
-        AI Quiz Generator
-      </a>
+        <History className="h-4 w-4" />
+        History
+      </Link>
     </>
   );
 }
@@ -31,10 +27,10 @@ export function Header() {
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur-sm">
       <div className="container flex h-16 items-center justify-between">
         <div className="flex items-center gap-6">
-          <a href="#" className="flex items-center gap-2">
+          <Link href="/" className="flex items-center gap-2">
             <Logo className="w-8 h-8 text-primary" />
             <span className="text-lg font-bold">StudyAI</span>
-          </a>
+          </Link>
           <nav className="hidden md:flex items-center gap-6">
             <NavLinks />
           </nav>
@@ -50,10 +46,10 @@ export function Header() {
               </SheetTrigger>
               <SheetContent side="right">
                 <div className="flex flex-col gap-6 p-6">
-                  <a href="#" className="flex items-center gap-2">
+                  <Link href="/" className="flex items-center gap-2">
                     <Logo className="w-8 h-8 text-primary" />
                     <span className="text-lg font-bold">StudyAI</span>
-                  </a>
+                  </Link>
                   <nav className="flex flex-col gap-4">
                     <NavLinks />
                   </nav>

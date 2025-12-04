@@ -25,7 +25,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import type { UserAnswer } from "@/lib/types";
-import { BrainCircuit } from "lucide-react";
+import { BrainCircuit, BookCheck } from "lucide-react";
+import { useAuth, useFirestore, useUser } from "@/firebase";
+import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { collection, serverTimestamp } from "firebase/firestore";
 
 type GenerationState = "idle" | "loading" | "success" | "error";
 
@@ -35,22 +38,30 @@ export default function Home() {
   const [flashcards, setFlashcards] =
     useState<GenerateFlashcardsOutput | null>(null);
   const [quiz, setQuiz] = useState<GenerateQuizFromDocumentOutput | null>(null);
+  const [documentInfo, setDocumentInfo] = useState<{ name: string, type: string} | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
 
   const [quizState, setQuizState] = useState<"taking" | "results">("taking");
   const [userAnswers, setUserAnswers] = useState<UserAnswer[]>([]);
 
   const { toast } = useToast();
+  const { user } = useUser();
+  const firestore = useFirestore();
 
   const handleDocumentUpload = async ({
     dataUri,
-    questionCount
+    questionCount,
+    file,
   }: {
     dataUri: string;
     questionCount: number;
+    file: File;
   }) => {
     setGenerationState("loading");
     setFlashcards(null);
     setQuiz(null);
+    setDocumentInfo({ name: file.name, type: file.type });
+
 
     try {
       const [flashcardsResult, quizResult] = await Promise.all([
@@ -93,7 +104,46 @@ export default function Home() {
     setQuiz(null);
     setQuizState("taking");
     setUserAnswers([]);
+    setDocumentInfo(null);
+    setIsSaving(false);
   };
+
+  const handleSave = async () => {
+    if (!user || !firestore || !flashcards || !quiz || !documentInfo) return;
+    setIsSaving(true);
+    
+    try {
+      const docRef = collection(firestore, 'users', user.uid, 'documents');
+      const newDoc = {
+        userId: user.uid,
+        filename: documentInfo.name,
+        fileType: documentInfo.type,
+        uploadDate: serverTimestamp(),
+        flashcards,
+        quiz: quiz.quiz
+      };
+      
+      await addDocumentNonBlocking(docRef, newDoc);
+      
+      toast({
+        title: "Saved to History",
+        description: "Your study materials have been saved.",
+        action: (
+          <BookCheck className="h-5 w-5 text-green-500"/>
+        )
+      });
+    } catch(error) {
+       console.error("Error saving document: ", error);
+       toast({
+         variant: "destructive",
+         title: "Save Failed",
+         description: "Could not save your study materials. Please try again.",
+       });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
 
   const renderContent = () => {
     switch (generationState) {
@@ -136,7 +186,12 @@ export default function Home() {
                   <TabsTrigger value="flashcards">Flashcards</TabsTrigger>
                   <TabsTrigger value="quiz">Quiz</TabsTrigger>
                 </TabsList>
-                <Button variant="outline" onClick={handleRestart}>Start Over</Button>
+                <div className="flex items-center gap-2">
+                  <Button variant="outline" onClick={handleSave} disabled={isSaving || !user}>
+                    {isSaving ? "Saving..." : "Save to History"}
+                  </Button>
+                  <Button variant="outline" onClick={handleRestart}>Start Over</Button>
+                </div>
               </div>
               <TabsContent value="flashcards">
                 <FlashcardCarousel flashcards={flashcards} />

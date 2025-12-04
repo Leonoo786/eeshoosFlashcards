@@ -1,19 +1,10 @@
 {
   "entities": {
     "Flashcard": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Flashcard",
       "type": "object",
       "description": "Represents a flashcard with a front and back side.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the flashcard."
-        },
-        "documentId": {
-          "type": "string",
-          "description": "Reference to the Document this flashcard belongs to. (Relationship: Document 1:N Flashcard)"
-        },
         "front": {
           "type": "string",
           "description": "The content on the front of the flashcard."
@@ -21,40 +12,18 @@
         "back": {
           "type": "string",
           "description": "The content on the back of the flashcard."
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the flashcard was created.",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the flashcard was last updated.",
-          "format": "date-time"
         }
       },
-      "required": [
-        "id",
-        "documentId",
-        "front",
-        "back",
-        "createdAt",
-        "updatedAt"
-      ]
+      "required": ["front", "back"]
     },
     "Document": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Document",
       "type": "object",
-      "description": "Represents a document uploaded by the user.",
+      "description": "Represents a document uploaded by the user, containing generated flashcards and quizzes.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the document."
-        },
         "userId": {
           "type": "string",
-          "description": "Reference to the User who uploaded the document. (Relationship: User 1:N Document)"
+          "description": "Reference to the User who uploaded the document."
         },
         "filename": {
           "type": "string",
@@ -62,93 +31,51 @@
         },
         "uploadDate": {
           "type": "string",
-          "description": "Timestamp indicating when the document was uploaded.",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Timestamp indicating when the document was uploaded."
         },
         "fileType": {
           "type": "string",
           "description": "The MIME type of the uploaded document (e.g., application/pdf)."
+        },
+        "flashcards": {
+          "type": "array",
+          "items": {
+            "$ref": "#/entities/Flashcard"
+          }
+        },
+        "quiz": {
+          "type": "array",
+          "items": {
+            "$ref": "#/entities/Question"
+          }
         }
       },
-      "required": [
-        "id",
-        "userId",
-        "filename",
-        "uploadDate",
-        "fileType"
-      ]
-    },
-    "Quiz": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Quiz",
-      "type": "object",
-      "description": "Represents a quiz generated from a document.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the quiz."
-        },
-        "documentId": {
-          "type": "string",
-          "description": "Reference to the Document this quiz is based on. (Relationship: Document 1:N Quiz)"
-        },
-        "title": {
-          "type": "string",
-          "description": "The title of the quiz."
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp indicating when the quiz was created.",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "documentId",
-        "title",
-        "createdAt"
-      ]
+      "required": ["userId", "filename", "uploadDate", "fileType", "flashcards", "quiz"]
     },
     "Question": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Question",
       "type": "object",
       "description": "Represents a question in a quiz.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the question."
-        },
-        "quizId": {
-          "type": "string",
-          "description": "Reference to the Quiz this question belongs to. (Relationship: Quiz 1:N Question)"
-        },
-        "text": {
+        "question": {
           "type": "string",
           "description": "The text of the question."
         },
-        "correctAnswer": {
-          "type": "string",
-          "description": "The correct answer to the question."
-        },
-        "incorrectAnswers": {
+        "options": {
           "type": "array",
-          "description": "A list of incorrect answers for the question.",
           "items": {
             "type": "string"
           }
+        },
+        "correctAnswerIndex": {
+          "type": "number",
+          "description": "The index of the correct answer in the options array."
         }
       },
-      "required": [
-        "id",
-        "quizId",
-        "text",
-        "correctAnswer",
-        "incorrectAnswers"
-      ]
+      "required": ["question", "options", "correctAnswerIndex"]
     },
     "User": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "User",
       "type": "object",
       "description": "Represents a user of the application.",
@@ -156,201 +83,31 @@
         "id": {
           "type": "string",
           "description": "Unique identifier for the user."
-        },
-        "email": {
-          "type": "string",
-          "description": "The user's email address.",
-          "format": "email"
-        },
-        "name": {
-          "type": "string",
-          "description": "The user's display name."
         }
       },
-      "required": [
-        "id",
-        "email",
-        "name"
-      ]
-    },
-    "UserFlashcardHistory": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "UserFlashcardHistory",
-      "type": "object",
-      "description": "Represents a user's interaction with a flashcard (e.g., viewed, reviewed).",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the flashcard history entry."
-        },
-        "userId": {
-          "type": "string",
-          "description": "Reference to the User. (Relationship: User 1:N UserFlashcardHistory)"
-        },
-        "flashcardId": {
-          "type": "string",
-          "description": "Reference to the Flashcard. (Relationship: Flashcard 1:N UserFlashcardHistory)"
-        },
-        "lastViewed": {
-          "type": "string",
-          "description": "Timestamp indicating when the flashcard was last viewed by the user.",
-          "format": "date-time"
-        },
-        "reviewCount": {
-          "type": "number",
-          "description": "The number of times the user has reviewed the flashcard."
-        }
-      },
-      "required": [
-        "id",
-        "userId",
-        "flashcardId",
-        "lastViewed",
-        "reviewCount"
-      ]
+      "required": ["id"]
     }
   },
   "auth": {
-    "providers": [
-      "password",
-      "anonymous"
-    ]
+    "providers": ["anonymous"]
   },
   "firestore": {
+    "rules": "firestore.rules",
     "structure": [
       {
         "path": "/users/{userId}",
-        "definition": {
-          "entityName": "User",
-          "schema": {
-            "$ref": "#/backend/entities/User"
-          },
-          "description": "Collection to store user profiles. Each document represents a user.  All subcollections are implicitly owned by this user.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user."
-            }
-          ]
-        }
+        "schema": {
+          "$ref": "#/entities/User"
+        },
+        "description": "Collection to store user profiles."
       },
       {
         "path": "/users/{userId}/documents/{documentId}",
-        "definition": {
-          "entityName": "Document",
-          "schema": {
-            "$ref": "#/backend/entities/Document"
-          },
-          "description": "Collection to store documents uploaded by the user.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user."
-            },
-            {
-              "name": "documentId",
-              "description": "The unique identifier of the document."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/documents/{documentId}/flashcards/{flashcardId}",
-        "definition": {
-          "entityName": "Flashcard",
-          "schema": {
-            "$ref": "#/backend/entities/Flashcard"
-          },
-          "description": "Collection to store flashcards generated from a document.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user."
-            },
-            {
-              "name": "documentId",
-              "description": "The unique identifier of the document."
-            },
-            {
-              "name": "flashcardId",
-              "description": "The unique identifier of the flashcard."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/documents/{documentId}/quizzes/{quizId}",
-        "definition": {
-          "entityName": "Quiz",
-          "schema": {
-            "$ref": "#/backend/entities/Quiz"
-          },
-          "description": "Collection to store quizzes generated from a document.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user."
-            },
-            {
-              "name": "documentId",
-              "description": "The unique identifier of the document."
-            },
-            {
-              "name": "quizId",
-              "description": "The unique identifier of the quiz."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/documents/{documentId}/quizzes/{quizId}/questions/{questionId}",
-        "definition": {
-          "entityName": "Question",
-          "schema": {
-            "$ref": "#/backend/entities/Question"
-          },
-          "description": "Collection to store questions within a quiz.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user."
-            },
-            {
-              "name": "documentId",
-              "description": "The unique identifier of the document."
-            },
-            {
-              "name": "quizId",
-              "description": "The unique identifier of the quiz."
-            },
-            {
-              "name": "questionId",
-              "description": "The unique identifier of the question."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/users/{userId}/flashcardHistory/{flashcardHistoryId}",
-        "definition": {
-          "entityName": "UserFlashcardHistory",
-          "schema": {
-            "$ref": "#/backend/entities/UserFlashcardHistory"
-          },
-          "description": "Collection to store the history of user interactions with flashcards.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user."
-            },
-            {
-              "name": "flashcardHistoryId",
-              "description": "The unique identifier for a specific flashcard history entry."
-            }
-          ]
-        }
+        "schema": {
+          "$ref": "#/entities/Document"
+        },
+        "description": "Subcollection to store documents, flashcards, and quizzes for a specific user."
       }
-    ],
-    "reasoning": "The Firestore data structure is designed to support the StudyAI application's features, including document upload, flashcard generation, quiz generation, and user history tracking. The structure emphasizes authorization independence, clarity, and scalability.\n\n**Authorization Independence:**\nTo ensure authorization independence, user-specific data (documents, flashcards, quizzes, and user flashcard history) are stored under the `/users/{userId}` path. This structure eliminates the need for `get()` calls in security rules to validate user ownership. All documents under the `users/{userId}` path are owned by the user identified by `{userId}`. This drastically simplifies security rules.\n\n**Structural Segregation:**\nThe structure segregates user-owned data by placing them under the `/users/{userId}` collection, ensuring a homogeneous security posture for these documents.\n\n**Access Modeling:**\nPath-based ownership is the primary access model. Documents, flashcards, quizzes and user history are nested under `/users/{userId}`.\n\n**QAPs Support:**\nList operations are secured through path-based ownership. Security rules can efficiently check if `request.auth.uid == userId` to allow listing documents, flashcards, quizzes and user history under the specified user's path. The `UserFlashcardHistory` supports features like 'History' or 'Saved Flashcards'.\n"
+    ]
   }
 }
