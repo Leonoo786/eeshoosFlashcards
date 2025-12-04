@@ -17,6 +17,7 @@ const GenerateQuizFromDocumentInputSchema = z.object({
     .describe(
       'The document to generate a quiz from, as a data URI that must include a MIME type and use Base64 encoding. Expected format: \'data:<mimetype>;base64,<encoded_data>\'.'
     ),
+    questionCount: z.number().describe('The number of questions to generate.'),
 });
 export type GenerateQuizFromDocumentInput = z.infer<typeof GenerateQuizFromDocumentInputSchema>;
 
@@ -45,7 +46,7 @@ const prompt = ai.definePrompt({
 
 Document: {{media url=documentDataUri}}
 
-Generate a quiz with 5-10 multiple-choice questions based on the document's content. Each question must have exactly 4 answer options, with only one correct answer.
+Generate a quiz with {{questionCount}} multiple-choice questions based on the document's content. Each question must have exactly 4 answer options, with only one correct answer.
 
 Return the quiz in the specified JSON format.
 `,

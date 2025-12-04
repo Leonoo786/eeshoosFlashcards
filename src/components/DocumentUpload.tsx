@@ -6,59 +6,62 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/
 import { UploadCloud } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "./ui/button";
+import { Label } from "./ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 
 type DocumentUploadProps = {
-  onDocumentLoad: (data: { dataUri: string; text: string }) => void;
+  onDocumentLoad: (data: { dataUri: string; questionCount: number }) => void;
 };
 
 export function DocumentUpload({ onDocumentLoad }: DocumentUploadProps) {
   const [isProcessing, setIsProcessing] = useState(false);
+  const [questionCount, setQuestionCount] = useState("10");
+  const [file, setFile] = useState<File | null>(null);
+
   const { toast } = useToast();
+
+  const handleProcessFile = () => {
+    if (!file) {
+      toast({
+        variant: "destructive",
+        title: "No file selected.",
+        description: "Please upload a document to continue.",
+      });
+      return;
+    }
+    setIsProcessing(true);
+
+    const readerDataUri = new FileReader();
+    readerDataUri.onload = (e) => {
+      const dataUri = e.target?.result as string;
+      onDocumentLoad({ dataUri, questionCount: parseInt(questionCount, 10) });
+    };
+
+    readerDataUri.onabort = () => {
+      setIsProcessing(false);
+      toast({
+        variant: "destructive",
+        title: "File reading was aborted.",
+      });
+    };
+    readerDataUri.onerror = () => {
+      setIsProcessing(false);
+      toast({
+        variant: "destructive",
+        title: "File reading has failed.",
+      });
+    };
+
+    readerDataUri.readAsDataURL(file);
+  }
 
   const onDrop = useCallback(
     (acceptedFiles: File[]) => {
-      if (acceptedFiles.length === 0) {
-        return;
+      if (acceptedFiles.length > 0) {
+        setFile(acceptedFiles[0]);
       }
-      setIsProcessing(true);
-      const file = acceptedFiles[0];
-
-      const readerDataUri = new FileReader();
-      readerDataUri.onload = (e) => {
-        const dataUri = e.target?.result as string;
-
-        if (file.type.startsWith('text/')) {
-          const readerText = new FileReader();
-          readerText.onload = (e_text) => {
-            const text = e_text.target?.result as string;
-            onDocumentLoad({ dataUri, text });
-          };
-          readerText.readAsText(file);
-        } else {
-          // For non-text files, we'll pass an empty string for now.
-          // Text extraction from PDF/images will be handled by the AI flow.
-          onDocumentLoad({ dataUri, text: '' });
-        }
-      };
-
-      readerDataUri.onabort = () => {
-        setIsProcessing(false);
-        toast({
-          variant: "destructive",
-          title: "File reading was aborted.",
-        });
-      };
-      readerDataUri.onerror = () => {
-        setIsProcessing(false);
-        toast({
-          variant: "destructive",
-          title: "File reading has failed.",
-        });
-      };
-
-      readerDataUri.readAsDataURL(file);
     },
-    [onDocumentLoad, toast]
+    []
   );
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
@@ -76,7 +79,7 @@ export function DocumentUpload({ onDocumentLoad }: DocumentUploadProps) {
       <CardHeader>
         <CardTitle className="text-2xl">Upload Your Document</CardTitle>
         <CardDescription>
-          Drop a file below to generate flashcards and a quiz.
+          Drop a file and select your quiz length to get started.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -89,7 +92,9 @@ export function DocumentUpload({ onDocumentLoad }: DocumentUploadProps) {
           <input {...getInputProps()} />
           <div className="flex flex-col items-center gap-2 text-muted-foreground">
             <UploadCloud className="w-12 h-12" />
-            {isDragActive ? (
+            {file ? (
+              <p className="font-semibold text-primary">{file.name}</p>
+            ) : isDragActive ? (
               <p className="font-semibold">Drop the file here...</p>
             ) : (
               <p>Drag & drop a file here, or click to select</p>
@@ -97,16 +102,30 @@ export function DocumentUpload({ onDocumentLoad }: DocumentUploadProps) {
             <p className="text-xs">PDF, text, and image files are supported.</p>
           </div>
         </div>
-        <Button 
-          onClick={() => {
-            const input = document.querySelector('input[type="file"]') as HTMLInputElement;
-            input?.click();
-          }} 
-          className="mt-6" 
-          disabled={isProcessing}
-        >
-          {isProcessing ? "Processing..." : "Generate Study Materials"}
-        </Button>
+        
+        <div className="mt-6 flex flex-col items-center gap-4">
+          <div className="flex items-center gap-3">
+            <Label htmlFor="question-count">Number of quiz questions:</Label>
+            <Select value={questionCount} onValueChange={setQuestionCount}>
+              <SelectTrigger id="question-count" className="w-[80px]">
+                <SelectValue placeholder="Number of questions" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="5">5</SelectItem>
+                <SelectItem value="10">10</SelectItem>
+                <SelectItem value="15">15</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <Button 
+            onClick={handleProcessFile} 
+            disabled={isProcessing || !file}
+            size="lg"
+          >
+            {isProcessing ? "Processing..." : "Generate Study Materials"}
+          </Button>
+        </div>
       </CardContent>
     </Card>
   );

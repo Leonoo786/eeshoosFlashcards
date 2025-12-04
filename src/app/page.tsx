@@ -43,9 +43,10 @@ export default function Home() {
 
   const handleDocumentUpload = async ({
     dataUri,
+    questionCount
   }: {
     dataUri: string;
-    text: string; // Text is no longer needed here, but kept for type consistency
+    questionCount: number;
   }) => {
     setGenerationState("loading");
     setFlashcards(null);
@@ -54,7 +55,7 @@ export default function Home() {
     try {
       const [flashcardsResult, quizResult] = await Promise.all([
         generateFlashcards({ documentDataUri: dataUri }),
-        generateQuizFromDocument({ documentDataUri: dataUri }),
+        generateQuizFromDocument({ documentDataUri: dataUri, questionCount }),
       ]);
 
       if (!flashcardsResult || flashcardsResult.length === 0) {
