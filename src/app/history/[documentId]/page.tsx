@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { use, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -15,13 +15,14 @@ import { useFirebase, useDoc, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
 
 export default function DocumentPage({ params }: { params: { documentId: string } }) {
+  const unwrappedParams = use(params);
   const { firestore, user } = useFirebase();
   const [userAnswers, setUserAnswers] = useState<UserAnswer[] | null>(null);
 
   const documentRef = useMemoFirebase(() => {
     if (!firestore || !user) return null;
-    return doc(firestore, `users/${user.uid}/documents`, params.documentId);
-  }, [firestore, user, params.documentId]);
+    return doc(firestore, `users/${user.uid}/documents`, unwrappedParams.documentId);
+  }, [firestore, user, unwrappedParams.documentId]);
 
   const { data: document, isLoading } = useDoc<Document>(documentRef);
 
