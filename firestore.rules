@@ -1,0 +1,237 @@
+/**
+ * Core Philosophy: This ruleset enforces a strict user-ownership model where all data is segregated by user.
+ * Access is granted only if the requesting user's UID matches the {userId} in the document path.
+ * This ensures that users can only ever access their own information.
+ *
+ * Data Structure: All data is nested hierarchically under the `/users/{userId}` collection. This structure provides
+ * a clear and secure boundary for each user's data, such as their documents, quizzes, and quiz attempts.
+ * This path-based ownership is fundamental to the security model.
+ *
+ * Key Security Decisions:
+ * - Default Deny: All operations are denied by default. Access is only granted through explicit `allow` statements.
+ * - No Public Data: There are no publicly readable collections. All data requires user authentication.
+ * - No User Listing: Users are not allowed to list documents in the top-level `/users` collection to protect user privacy.
+ * - Path-Based Security: Authorization is primarily based on the `{userId}` wildcard in the path, which is efficient
+ *   and avoids costly database lookups (`get()` calls) in rules.
+ *
+ * Denormalization for Authorization:
+ * In this model, authorization is primarily derived from the document path (`/users/{userId}/...`). However, for key
+ * top-level documents within a user's data tree (like `User`, `Document`, `QuizAttempt`), we enforce that an internal
+ * `id` or `userId` field must match the `{userId}` from the path upon creation. This creates a durable and auditable
+ * link between the data and its owner, preventing any ambiguity. This field is then enforced as immutable on updates.
+ *
+ * Structural Segregation:
+ * The data model inherently uses structural segregation by placing all user-specific content into a private tree
+ * identified by their unique user ID. This is the most secure and performant way to manage private user data,
+ * as queries are naturally scoped and security rules are simple and powerful.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper Functions
+    
+    /**
+     * Checks if a user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    /**
+     * Checks if the authenticated user's UID matches the userId from the path.
+     * This is the primary function for enforcing data ownership.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+    
+    /**
+     * Checks if a user is the owner and the document already exists.
+     * Used for safe update and delete operations.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    /**
+     * On create, validates that a document's internal owner ID field
+     * matches the user's auth UID, ensuring data integrity.
+     */
+    function isCreatingOwnData(userId, ownershipField) {
+      return isOwner(userId) && request.resource.data[ownershipField] == request.auth.uid;
+    }
+
+    /**
+     * On update, ensures a document's ownership field cannot be changed.
+     */
+    function isMaintainingOwnership(ownershipField) {
+      return request.resource.data[ownershipField] == resource.data[ownershipField];
+    }
+    
+    /**
+     * @description Rules for a user's own profile document.
+     * @path /users/{userId}
+     * @allow A user (auth.uid: 'user_abc') can create their own user profile document at `/users/user_abc` (create).
+     * @deny A user (auth.uid: 'user_xyz') cannot read a different user's profile at `/users/user_abc` (get).
+     * @principle A user can create their own root document, but cannot view or list other users' documents.
+     */
+    match /users/{userId} {
+      // READ: Only the owner can get their own user document. Listing users is disallowed for privacy.
+      allow get: if isOwner(userId);
+      allow list: if false;
+      
+      // WRITE: A user can create their own profile, ensuring the doc ID matches their UID.
+      // They can update or delete their own profile. The 'id' field is immutable.
+      allow create: if isCreatingOwnData(userId, 'id');
+      allow update: if isExistingOwner(userId) && isMaintainingOwnership('id');
+      allow delete: if isExistingOwner(userId);
+
+      /**
+       * @description User's private collection of uploaded documents.
+       * @path /users/{userId}/documents/{documentId}
+       * @allow The owner (auth.uid: 'user_abc') can create a new document in their own collection (create).
+       * @deny An attacker (auth.uid: 'user_xyz') cannot list documents for another user (list).
+       * @principle Enforces strict ownership for all documents and their subcollections.
+       */
+      match /documents/{documentId} {
+        // READ: Owner can read and list their own documents.
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        
+        // WRITE: Owner can create, update, and delete their own documents.
+        // The 'userId' field must be set correctly on create and cannot be changed.
+        allow create: if isCreatingOwnData(userId, 'userId');
+        allow update: if isExistingOwner(userId) && isMaintainingOwnership('userId');
+        allow delete: if isExistingOwner(userId);
+
+        /**
+         * @description Flashcard sets generated from a user's document.
+         * @path /users/{userId}/documents/{documentId}/flashcardSets/{flashcardSetId}
+         * @allow The owner (auth.uid: 'user_abc') can delete a flashcard set they created (delete).
+         * @deny Another user (auth.uid: 'user_xyz') cannot get a flashcard set, as it's in a private user path (get).
+         * @principle Access is inherited from the parent user document, enforcing ownership.
+         */
+        match /flashcardSets/{flashcardSetId} {
+          // READ: Owner can read and list their own flashcard sets.
+          allow get: if isOwner(userId);
+          allow list: if isOwner(userId);
+
+          // WRITE: Owner can create, update, and delete their own flashcard sets.
+          allow create: if isOwner(userId);
+          allow update: if isExistingOwner(userId);
+          allow delete: if isExistingOwner(userId);
+          
+          /**
+           * @description Individual flashcards within a set.
+           * @path /users/{userId}/documents/{documentId}/flashcardSets/{flashcardSetId}/flashcards/{flashcardId}
+           * @allow The owner (auth.uid: 'user_abc') can read any flashcard within their own sets (get, list).
+           * @deny Any user other than the owner is blocked by the top-level rule on `/users/{userId}`.
+           * @principle Deeply nested data inherits security from its top-level user-owned path.
+           */
+          match /flashcards/{flashcardId} {
+            // READ: Owner can read and list their own flashcards.
+            allow get: if isOwner(userId);
+            allow list: if isOwner(userId);
+            
+            // WRITE: Owner can create, update, and delete their own flashcards.
+            allow create: if isOwner(userId);
+            allow update: if isExistingOwner(userId);
+            allow delete: if isExistingOwner(userId);
+          }
+        }
+        
+        /**
+         * @description Quizzes generated from a user's document.
+         * @path /users/{userId}/documents/{documentId}/quizzes/{quizId}
+         * @allow The owner (auth.uid: 'user_abc') can create a quiz for one of their documents (create).
+         * @deny Any user other than the owner is blocked from accessing quizzes.
+         * @principle Access is inherited from the parent user document, enforcing ownership.
+         */
+        match /quizzes/{quizId} {
+          // READ: Owner can read and list their own quizzes.
+          allow get: if isOwner(userId);
+          allow list: if isOwner(userId);
+          
+          // WRITE: Owner can create, update, and delete their own quizzes.
+          allow create: if isOwner(userId);
+          allow update: if isExistingOwner(userId);
+          allow delete: if isExistingOwner(userId);
+
+          /**
+           * @description Questions that belong to a specific quiz.
+           * @path /users/{userId}/documents/{documentId}/quizzes/{quizId}/questions/{questionId}
+           * @allow The owner (auth.uid: 'user_abc') can read questions from their own quiz (get, list).
+           * @deny Any user other than the owner is blocked by the top-level rule.
+           * @principle Deeply nested data inherits security from its top-level user-owned path.
+           */
+          match /questions/{questionId} {
+            // READ: Owner can read and list their own questions.
+            allow get: if isOwner(userId);
+            allow list: if isOwner(userId);
+            
+            // WRITE: Owner can create, update, and delete their own questions.
+            allow create: if isOwner(userId);
+            allow update: if isExistingOwner(userId);
+            allow delete: if isExistingOwner(userId);
+
+            /**
+             * @description Answer options for a specific question.
+             * @path /users/{userId}/documents/{documentId}/quizzes/{quizId}/questions/{questionId}/answers/{answerId}
+             * @allow The owner (auth.uid: 'user_abc') can manage answers for their own questions (create, update, delete).
+             * @deny Any user other than the owner is blocked by the top-level rule.
+             * @principle Deeply nested data inherits security from its top-level user-owned path.
+             */
+            match /answers/{answerId} {
+              // READ: Owner can read and list their own answers.
+              allow get: if isOwner(userId);
+              allow list: if isOwner(userId);
+              
+              // WRITE: Owner can create, update, and delete their own answers.
+              allow create: if isOwner(userId);
+              allow update: if isExistingOwner(userId);
+              allow delete: if isExistingOwner(userId);
+            }
+          }
+        }
+      }
+
+      /**
+       * @description A user's attempts at taking quizzes.
+       * @path /users/{userId}/quizAttempts/{quizAttemptId}
+       * @allow The owner (auth.uid: 'user_abc') can list their own past quiz attempts (list).
+       * @deny Another user (auth.uid: 'user_xyz') cannot create a quiz attempt for 'user_abc' (create).
+       * @principle Enforces strict ownership and validates relational integrity via the 'userId' field.
+       */
+      match /quizAttempts/{quizAttemptId} {
+        // READ: Owner can read and list their own quiz attempts.
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        
+        // WRITE: Owner can create, update, and delete their own attempts.
+        // The 'userId' field must be set correctly on create and cannot be changed.
+        allow create: if isCreatingOwnData(userId, 'userId');
+        allow update: if isExistingOwner(userId) && isMaintainingOwnership('userId');
+        allow delete: if isExistingOwner(userId);
+        
+        /**
+         * @description Individual question attempts within a quiz attempt.
+         * @path /users/{userId}/quizAttempts/{quizAttemptId}/questionAttempts/{questionAttemptId}
+         * @allow The owner (auth.uid: 'user_abc') can create answers as part of their quiz attempt (create).
+         * @deny Any user other than the owner is blocked by the top-level rule.
+         * @principle Deeply nested data inherits security from its top-level user-owned path.
+         */
+        match /questionAttempts/{questionAttemptId} {
+          // READ: Owner can read and list their own question attempts.
+          allow get: if isOwner(userId);
+          allow list: if isOwner(userId);
+          
+          // WRITE: Owner can create, update, and delete their own question attempts.
+          allow create: if isOwner(userId);
+          allow update: if isExistingOwner(userId);
+          allow delete: if isExistingOwner(userId);
+        }
+      }
+    }
+  }
+}
