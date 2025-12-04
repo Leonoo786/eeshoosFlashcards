@@ -168,8 +168,8 @@ export default function Home() {
   };
 
   return (
-    <main className="flex flex-1 flex-col items-center justify-center p-4 sm:p-6 md:p-8">
+    <div className="flex flex-1 flex-col items-center justify-center p-4 sm:p-6 md:p-8">
       {renderContent()}
-    </main>
+    </div>
   );
 }
