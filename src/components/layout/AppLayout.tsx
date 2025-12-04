@@ -4,18 +4,18 @@ import { useFirebase } from '@/firebase';
 import { Loader2 } from 'lucide-react';
 import { Header } from './Header';
 import { useEffect, useState } from 'react';
-import { SignIn } from '../SignIn';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '../ui/card';
+import { initiateAnonymousSignIn } from '@/firebase/non-blocking-login';
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
-  const { user, isUserLoading } = useFirebase();
+  const { auth, user, isUserLoading } = useFirebase();
   const [background, setBackground] = useState({ type: 'none', value: '' });
+
+  useEffect(() => {
+    if (!isUserLoading && !user && auth) {
+      initiateAnonymousSignIn(auth);
+    }
+  }, [isUserLoading, user, auth]);
+
 
   useEffect(() => {
     const storedBg = localStorage.getItem('custom-background');

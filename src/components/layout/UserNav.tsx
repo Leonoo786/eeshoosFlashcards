@@ -16,23 +16,38 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useFirebase } from '@/firebase';
-import { LogOut } from 'lucide-react';
+import { LogIn, LogOut, User as UserIcon } from 'lucide-react';
+import { GoogleAuthProvider, signInWithRedirect } from 'firebase/auth';
+import { SignIn } from '../SignIn';
 
 export function UserNav() {
   const { user, auth } = useFirebase();
 
-  if (!user) {
-    return null;
-  }
+  const handleSignIn = () => {
+    if (auth) {
+      const provider = new GoogleAuthProvider();
+      // This will overwrite the anonymous session with the Google user's data,
+      // while preserving the UID, so their saved data is merged.
+      signInWithRedirect(auth, provider);
+    }
+  };
 
   const getInitials = (name: string | null | undefined) => {
-    if (!name) return 'U';
+    if (!name) return 'G'; // Guest
     const names = name.split(' ');
     if (names.length > 1) {
       return `${names[0][0]}${names[names.length - 1][0]}`;
     }
     return name[0];
   };
+
+  if (!user) {
+    return (
+      <div className='flex items-center gap-2'>
+        <SignIn />
+      </div>
+    )
+  }
 
   return (
     <DropdownMenu>
@@ -45,25 +60,47 @@ export function UserNav() {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56" align="end" forceMount>
-        <DropdownMenuLabel className="font-normal">
-          <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">
-              {user.displayName}
-            </p>
-            <p className="text-xs leading-none text-muted-foreground">
-              {user.email}
-            </p>
-          </div>
-        </DropdownMenuLabel>
+        {user.isAnonymous ? (
+           <DropdownMenuLabel className="font-normal">
+            <div className="flex flex-col space-y-1">
+              <p className="text-sm font-medium leading-none">Guest User</p>
+              <p className="text-xs leading-none text-muted-foreground">
+                Sign in to save your history permanently.
+              </p>
+            </div>
+          </DropdownMenuLabel>
+        ) : (
+          <DropdownMenuLabel className="font-normal">
+            <div className="flex flex-col space-y-1">
+              <p className="text-sm font-medium leading-none">
+                {user.displayName}
+              </p>
+              <p className="text-xs leading-none text-muted-foreground">
+                {user.email}
+              </p>
+            </div>
+          </DropdownMenuLabel>
+        )}
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          {/* Add menu items here if needed */}
+          {user.isAnonymous && (
+            <DropdownMenuItem onClick={handleSignIn}>
+              <LogIn className="mr-2 h-4 w-4" />
+              <span>Sign in with Google</span>
+            </DropdownMenuItem>
+          )}
         </DropdownMenuGroup>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => auth.signOut()}>
-          <LogOut className="mr-2 h-4 w-4" />
-          <span>Log out</span>
-        </DropdownMenuItem>
+        
+        {/* We don't want to allow signing out of an anonymous account easily */}
+        {!user.isAnonymous && (
+          <>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onClick={() => auth.signOut()}>
+            <LogOut className="mr-2 h-4 w-4" />
+            <span>Log out</span>
+          </DropdownMenuItem>
+          </>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );

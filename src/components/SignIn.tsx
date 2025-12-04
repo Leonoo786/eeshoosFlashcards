@@ -4,7 +4,7 @@ import { GoogleAuthProvider, signInWithRedirect } from 'firebase/auth';
 import { Button } from './ui/button';
 import { useFirebase } from '@/firebase';
 
-export function SignIn({ onSignIn }: { onSignIn?: () => void }) {
+export function SignIn({ onSignIn, asButton = true }: { onSignIn?: () => void, asButton?: boolean }) {
   const { auth } = useFirebase();
 
   const handleSignIn = () => {
@@ -16,9 +16,11 @@ export function SignIn({ onSignIn }: { onSignIn?: () => void }) {
       }
     }
   };
+  
+  const Comp = asButton ? Button : 'div';
 
   return (
-    <Button className="w-full" onClick={handleSignIn}>
+    <Comp className="w-full" onClick={handleSignIn}>
       <svg
         className="mr-2 h-4 w-4"
         aria-hidden="true"
@@ -35,6 +37,6 @@ export function SignIn({ onSignIn }: { onSignIn?: () => void }) {
         ></path>
       </svg>
       Sign in with Google
-    </Button>
+    </Comp>
   );
 }
