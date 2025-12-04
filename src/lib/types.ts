@@ -27,3 +27,10 @@ export type Document = {
   flashcards: Flashcard[];
   quiz: Quiz;
 };
+
+export type DocumentData = {
+  filename: string;
+  uploadDate: string;
+  flashcards: Flashcard[];
+  quiz: Quiz;
+}
