@@ -6,7 +6,7 @@ import { collection, query, orderBy } from 'firebase/firestore';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { BookOpen, FileText, Loader2, Frown } from 'lucide-react';
+import { BookOpen, FileText, Loader2, Frown, PlusCircle } from 'lucide-react';
 import Link from 'next/link';
 import { WithId } from '@/firebase/firestore/use-collection';
 import { Document } from '@/lib/types';
@@ -109,9 +109,17 @@ export default function HistoryPage() {
   
   return (
     <div className="container mx-auto py-8">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold tracking-tight">Your History</h1>
-        <p className="text-muted-foreground">Review your previously generated study materials.</p>
+      <div className="mb-8 flex justify-between items-center">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Your History</h1>
+          <p className="text-muted-foreground">Review your previously generated study materials.</p>
+        </div>
+        <Link href="/" passHref>
+          <Button>
+            <PlusCircle className="mr-2 h-4 w-4" />
+            New Flashcard
+          </Button>
+        </Link>
       </div>
       {renderContent()}
     </div>
