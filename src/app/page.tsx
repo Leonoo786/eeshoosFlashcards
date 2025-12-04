@@ -7,12 +7,15 @@ import { generateQuizFromDocument } from '@/ai/flows/generate-quiz-from-document
 import { DocumentUpload } from '@/components/DocumentUpload';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
-import type { Flashcard, Quiz } from '@/lib/types';
+import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
+import { useAuth, useFirestore, useUser } from '@/firebase';
 
 export default function MainPage() {
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
   const router = useRouter();
+  const firestore = useFirestore();
+  const { user } = useUser();
 
   const handleDocumentLoad = async ({
     dataUri,
@@ -23,10 +26,16 @@ export default function MainPage() {
     questionCount: number;
     file: File;
   }) => {
+    if (!user || !firestore) {
+      toast({
+        variant: 'destructive',
+        title: 'You must be logged in to create study materials.',
+      });
+      return;
+    }
+
     setIsLoading(true);
     try {
-      // This is a placeholder for where you might store or handle the generated data.
-      // For now, we'll just log it and show a success message.
       const [flashcards, quizResult] = await Promise.all([
         generateFlashcards({ documentDataUri: dataUri }),
         generateQuizFromDocument({ documentDataUri: dataUri, questionCount }),
@@ -34,17 +43,21 @@ export default function MainPage() {
       
       const quiz = quizResult.quiz;
 
-      console.log("Generated Flashcards:", flashcards);
-      console.log("Generated Quiz:", quiz);
+      const docRef = await addDoc(collection(firestore, 'users', user.uid, 'documents'), {
+        userId: user.uid,
+        filename: file.name,
+        fileType: file.type,
+        uploadDate: serverTimestamp(),
+        flashcards,
+        quiz,
+      });
 
       toast({
         title: 'Generation Complete!',
-        description: 'Your study materials have been created.',
+        description: 'Your study materials have been created and saved.',
       });
 
-      // In a real app, you'd likely redirect to a page showing the materials
-      // For now, we'll just stop the loading state.
-       setIsLoading(false);
+      router.push(`/history/${docRef.id}`);
 
     } catch (error) {
       console.error(error);

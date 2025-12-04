@@ -1,3 +1,4 @@
+import { Timestamp } from "firebase/firestore";
 
 export type Flashcard = {
   front: string;
@@ -22,7 +23,7 @@ export type Document = {
   userId: string;
   filename: string;
   fileType: string;
-  uploadDate: Date; // Changed from Timestamp to Date
+  uploadDate: Timestamp; 
   flashcards: Flashcard[];
   quiz: Quiz;
 };

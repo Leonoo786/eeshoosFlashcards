@@ -16,6 +16,7 @@ import {
   CardHeader,
   CardTitle,
 } from "./ui/card";
+import jsPDF from "jspdf";
 
 type FlashcardCarouselProps = {
   flashcards: FlashcardType[];
@@ -24,13 +25,27 @@ type FlashcardCarouselProps = {
 export function FlashcardCarousel({ flashcards }: FlashcardCarouselProps) {
   
   const handleExport = () => {
-    const jsonString = `data:text/json;charset=utf-8,${encodeURIComponent(
-      JSON.stringify(flashcards, null, 2)
-    )}`;
-    const link = document.createElement("a");
-    link.href = jsonString;
-    link.download = "flashcards.json";
-    link.click();
+    const doc = new jsPDF();
+    
+    flashcards.forEach((card, index) => {
+      if (index > 0) {
+        doc.addPage();
+      }
+      
+      // Front of the card
+      doc.setFontSize(16);
+      doc.text("Front:", 10, 20);
+      doc.setFontSize(12);
+      doc.text(card.front, 10, 30, { maxWidth: 190 });
+
+      // Back of the card
+      doc.setFontSize(16);
+      doc.text("Back:", 10, 100);
+      doc.setFontSize(12);
+      doc.text(card.back, 10, 110, { maxWidth: 190 });
+    });
+
+    doc.save("flashcards.pdf");
   };
 
   return (
@@ -44,7 +59,7 @@ export function FlashcardCarousel({ flashcards }: FlashcardCarouselProps) {
         </div>
         <Button variant="outline" size="sm" onClick={handleExport}>
           <Download className="mr-2 h-4 w-4" />
-          Export to JSON
+          Export to PDF
         </Button>
       </CardHeader>
       <CardContent>

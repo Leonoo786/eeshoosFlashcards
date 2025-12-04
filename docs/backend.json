@@ -1,0 +1,119 @@
+{
+  "entities": {
+    "user": {
+      "title": "User",
+      "description": "A user of the application.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "The user's unique ID."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "The user's email address."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The user's display name."
+        },
+        "photoURL": {
+          "type": "string",
+          "format": "uri",
+          "description": "The URL of the user's profile picture."
+        }
+      },
+      "required": ["uid", "email"]
+    },
+    "document": {
+      "title": "Document",
+      "description": "A document uploaded by a user, containing generated flashcards and a quiz.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "The ID of the user who uploaded the document."
+        },
+        "filename": {
+          "type": "string",
+          "description": "The name of the uploaded file."
+        },
+        "fileType": {
+          "type": "string",
+          "description": "The MIME type of the uploaded file."
+        },
+        "uploadDate": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The date and time the document was uploaded."
+        },
+        "flashcards": {
+          "type": "array",
+          "items": {
+            "$ref": "#/entities/flashcard"
+          },
+          "description": "An array of flashcards generated from the document."
+        },
+        "quiz": {
+          "type": "array",
+          "items": {
+            "$ref": "#/entities/quizQuestion"
+          },
+          "description": "An array of quiz questions generated from the document."
+        }
+      },
+      "required": ["userId", "filename", "uploadDate", "flashcards", "quiz"]
+    },
+    "flashcard": {
+      "title": "Flashcard",
+      "description": "A single flashcard with a front and a back.",
+      "type": "object",
+      "properties": {
+        "front": {
+          "type": "string",
+          "description": "The content on the front of the flashcard (e.g., a question or term)."
+        },
+        "back": {
+          "type": "string",
+          "description": "The content on the back of the flashcard (e.g., the answer or definition)."
+        }
+      },
+      "required": ["front", "back"]
+    },
+    "quizQuestion": {
+      "title": "Quiz Question",
+      "description": "A single multiple-choice quiz question.",
+      "type": "object",
+      "properties": {
+        "question": {
+          "type": "string",
+          "description": "The text of the quiz question."
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "An array of possible answers."
+        },
+        "correctAnswerIndex": {
+          "type": "number",
+          "description": "The index of the correct answer in the options array."
+        }
+      },
+      "required": ["question", "options", "correctAnswerIndex"]
+    }
+  },
+  "auth": {
+    "providers": ["Google"]
+  },
+  "firestore": {
+    "/users/{userId}/documents/{documentId}": {
+      "schema": {
+        "$ref": "#/entities/document"
+      },
+      "description": "Stores documents uploaded by users. Each document is a subcollection of the user who owns it."
+    }
+  }
+}
