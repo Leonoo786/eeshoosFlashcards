@@ -1,14 +1,11 @@
 import { Button } from "@/components/ui/button";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+  Sheet,
+  SheetContent,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { Menu } from "lucide-react";
 import { Logo } from "../icons";
-import { ThemeToggle } from "./ThemeToggle";
 
 function NavLinks() {
   return (
@@ -43,7 +40,6 @@ export function Header() {
           </nav>
         </div>
         <div className="flex items-center gap-2">
-          <ThemeToggle />
           <div className="md:hidden">
             <Sheet>
               <SheetTrigger asChild>

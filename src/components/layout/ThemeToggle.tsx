@@ -4,11 +4,13 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Moon, Sun } from "lucide-react";
 
+// NOTE: This component is not currently used to prevent hydration errors.
+// To re-enable, add it back to the Header component and ensure proper client-side only rendering.
+
 export function ThemeToggle() {
   const [theme, setTheme] = useState("light");
   const [isMounted, setIsMounted] = useState(false);
 
-  // When the component mounts on the client, read the theme from localStorage
   useEffect(() => {
     setIsMounted(true);
     const storedTheme = localStorage.getItem("theme");
@@ -17,23 +19,22 @@ export function ThemeToggle() {
     }
   }, []);
 
-  // Whenever the theme state changes, update the document class and localStorage
   useEffect(() => {
-    if (theme === "dark") {
-      document.documentElement.classList.add("dark");
-    } else {
-      document.documentElement.classList.remove("dark");
+    if (isMounted) {
+      if (theme === "dark") {
+        document.documentElement.classList.add("dark");
+      } else {
+        document.documentElement.classList.remove("dark");
+      }
+      localStorage.setItem("theme", theme);
     }
-    localStorage.setItem("theme", theme);
-  }, [theme]);
+  }, [theme, isMounted]);
 
   const toggleTheme = () => {
     setTheme((prevTheme) => (prevTheme === "light" ? "dark" : "light"));
   };
 
-  // Don't render anything on the server or during the initial client render
   if (!isMounted) {
-    // Render a placeholder or null to avoid mismatch
     return <div className="h-10 w-10" />;
   }
 
